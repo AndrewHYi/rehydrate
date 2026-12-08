@@ -198,3 +198,17 @@ for (const persisted of [true, false]) test('resume reconciles a lost checkpoint
   assert.equal(await client.add({...options, saved}), 'image');
   assert.deepEqual(calls.slice(firstRun).filter(c => c.action === 'PUT').map(c => c.body), persisted ? ['g'] : ['def','g']);
 });
+
+test('an explicitly known layout recovers older receipts and persisted dimensions take priority', async t => {
+  const legacy = snapshot(2);
+  delete legacy.size;
+  delete legacy.partSize;
+  let record = legacy;
+  const {client} = fixture(t, action => action === 'resume' ? json(record) : null);
+  await assert.rejects(client.findSaved(), /Invalid saved/);
+  const original = await client.findSaved({size:file.size, partSize:3});
+  assert.deepEqual(original, snapshot(2));
+  assert.equal(await client.add({...options, saved:original}), 'image');
+  record = snapshot(1);
+  assert.deepEqual(await client.findSaved({size:999, partSize:50}), record);
+});

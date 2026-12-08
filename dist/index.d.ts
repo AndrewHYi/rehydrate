@@ -29,7 +29,8 @@ export default class Rehydrate {
         partSize?: number;
     }): void;
     count(): number;
-    findSaved(): Promise<SavedUpload | null>;
+    /** Fixed-layout protocols may supply dimensions omitted from older session responses. */
+    findSaved(layout?: Pick<SavedUpload, 'size' | 'partSize'>): Promise<SavedUpload | null>;
     discard(saved: SavedUpload): Promise<void>;
     add(options: UploadOptions): Promise<string>;
     cancel(): Promise<void>;
