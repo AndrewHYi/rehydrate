@@ -16,5 +16,5 @@
     "test:browser": "node --test test/browser.test.mjs",
     "test:pack": "node test/pack.mjs"
   },
-  "devDependencies": { "playwright": "1.65.2", "typescript": "5.9.3" }
+  "devDependencies": { "playwright": "1.65.2", "typescript": "7.0.2" }
 }
