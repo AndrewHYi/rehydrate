@@ -46,6 +46,7 @@ for (const engine of [chromium, firefox]) test(engine.name() + ' resumes in a ne
     res.end();
   });
   const app = await listen(t, async (req, res) => {
+    res.setHeader('Referrer-Policy', 'no-referrer');
     if (req.url === '/module') {
       res.setHeader('Content-Type','text/javascript');
       return res.end(await readFile(new URL('../dist/index.js', import.meta.url)));
@@ -69,6 +70,14 @@ for (const engine of [chromium, firefox]) test(engine.name() + ' resumes in a ne
     assert.equal(fields.key, upload.key);
     if (action === 'sign') {
       const [n] = fields.partNumbers;
+      if (n === 6 && req.url === '/api/sign') {
+        res.writeHead(307, {Location: '/b/sign'});
+        return res.end();
+      }
+      if (req.url === '/b/sign') {
+        assert.equal(n, 6);
+        assert.equal(req.headers.origin, app);
+      }
       return res.end(JSON.stringify({urls:[{partNumber:n, url:storage + (n === 6 ? '/B/' : '/A/') + n,
         checksumSHA256:checksum(bytes.subarray((n-1)*3,n*3))}]}));
     }
@@ -91,6 +100,9 @@ for (const engine of [chromium, firefox]) test(engine.name() + ' resumes in a ne
     await page.evaluate(async data => {
       const {default: Uploader} = await import('/module');
       window.uploader = new Uploader();
+      let rejected = false;
+      try { uploader.setup({endpoint:'https://elsewhere.invalid/upload'}); } catch (e) { rejected = e instanceof TypeError; }
+      if (!rejected) throw Error('Expected a same-origin API');
       uploader.setup({endpoint:'/api', partSize:3});
       window.options = {name:'file', file:new Blob([new Uint8Array(data)])};
     }, [...bytes]);
