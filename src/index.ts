@@ -83,12 +83,14 @@ export default class Rehydrate {
     return this.#endpoint;
   }
 
-  async findSaved(): Promise<SavedUpload | null> {
+  /** Fixed-layout protocols may supply dimensions omitted from older session responses. */
+  async findSaved(layout?: Pick<SavedUpload, 'size' | 'partSize'>): Promise<SavedUpload | null> {
     const endpoint = this.#configuredEndpoint();
     const saved = await (await post(endpoint, 'resume', {})).json();
     if (saved === null) return null;
-    validate(saved);
-    return { ...saved, endpoint };
+    const record = { ...layout, ...saved, endpoint };
+    validate(record);
+    return record;
   }
 
   async discard(saved: SavedUpload) {

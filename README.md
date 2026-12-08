@@ -49,6 +49,8 @@ Every API call is a same-origin JSON POST with `implementation: "rehydrate"`. Au
 | `complete` | Upload identity and ordered `parts` | `{key}` |
 | `abort` | Upload identity, or `requestId, name` before start returns | Success after cleanup |
 
+A fixed-layout backend that omits the dimensions can supply them explicitly through `findSaved({size, partSize})`. Stored dimensions take precedence.
+
 On resume, lifecycle requests use the saved `operationId` as their `requestId`. Each receipt is a one-based part number with the quoted ETag returned by storage. Permit the checksum request header and expose the ETag through storage CORS. Use a unique operation ID, validate checksums, and make checkpoint and completion requests idempotent. If the tab closes between the PUT and its checkpoint, Rehydrate can upload that same part again. A storage 403 triggers abort. Transport failures leave the operation available for recovery. Set server-side session expiry and a lifecycle rule for abandoned multipart uploads.
 
 The package suite uses a loopback HTTP fixture in Chromium and Firefox. The research project runs the integrated signing backend and verifies the completed image against MinIO. [Demo and verification harness](https://github.com/AndrewHYi/nr-fargate-lb-sign-research)
