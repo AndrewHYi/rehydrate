@@ -1,0 +1,20 @@
+{
+  "name": "@sublimate-demo/rehydrate",
+  "version": "0.1.0",
+  "description": "Resume browser multipart uploads from server-side part receipts",
+  "license": "MIT",
+  "type": "module",
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
+  "types": "./dist/index.d.ts",
+  "files": ["dist"],
+  "sideEffects": false,
+  "repository": { "type": "git", "url": "git+https://github.com/AndrewHYi/rehydrate.git" },
+  "bugs": { "url": "https://github.com/AndrewHYi/rehydrate/issues" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test --experimental-test-coverage --test-coverage-include=dist/index.js --test-coverage-lines=95 --test-coverage-branches=85 test/uploader.test.mjs",
+    "test:browser": "node --test test/browser.test.mjs",
+    "test:pack": "node test/pack.mjs"
+  },
+  "devDependencies": { "playwright": "1.65.2", "typescript": "5.9.3" }
+}
