@@ -24,7 +24,9 @@ function requestId() {
 }
 async function post(endpoint, action, fields, signal) {
     const response = await fetch(endpoint + '/' + action, {
-        method: 'POST', mode: 'same-origin', credentials: 'same-origin', signal,
+        // Fetch's default CORS mode preserves Origin on Firefox's same-origin 307
+        // under a no-referrer policy. Session cookies stay on their own origin.
+        method: 'POST', credentials: 'same-origin', signal,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...fields, implementation: 'rehydrate' }),
     });
@@ -45,6 +47,9 @@ export default class Rehydrate {
             throw new Error('An upload is active');
         if (!nonempty(endpoint) || !positive(partSize))
             throw new TypeError('Expected an endpoint and a positive part size');
+        if (globalThis.location && new URL(endpoint, location.href).origin !== location.origin) {
+            throw new TypeError('Expected a same-origin upload endpoint');
+        }
         this.#endpoint = endpoint.replace(/\/+$/, '');
         this.#partSize = partSize;
     }

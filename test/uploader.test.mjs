@@ -25,7 +25,7 @@ function fixture(t, override) {
       assert.equal(init.headers['x-amz-checksum-sha256'], 'signed-' + url.at(-1));
     } else {
       assert.equal(body.implementation, 'rehydrate');
-      assert.equal(init.mode, 'same-origin');
+      assert.equal(init.credentials, 'same-origin');
     }
     init.signal?.throwIfAborted();
     const changed = await override?.(action, body, init, url);
@@ -211,4 +211,14 @@ test('an explicitly known layout recovers older receipts and persisted dimension
   assert.equal(await client.add({...options, saved:original}), 'image');
   record = snapshot(1);
   assert.deepEqual(await client.findSaved({size:999, partSize:50}), record);
+});
+
+test('the browser session API stays on its own origin', t => {
+  const location = new URL('https://app.test/demo');
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'location');
+  Object.defineProperty(globalThis, 'location', {value:location, configurable:true});
+  t.after(() => { if (original) Object.defineProperty(globalThis, 'location', original); else delete globalThis.location; });
+  const client = new Rehydrate();
+  assert.throws(() => client.setup({endpoint:'https://other.test/upload'}), /same-origin/);
+  client.setup({endpoint:'/api'});
 });
